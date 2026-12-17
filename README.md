@@ -3,7 +3,7 @@
 A simple [Streamlit](https://streamlit.io/) app that lets you upload a PDF and
 ask questions about its content. It uses **Retrieval-Augmented Generation (RAG)**
 with [LangChain](https://www.langchain.com/), a [Chroma](https://www.trychroma.com/)
-vector store, and [Mistral AI](https://mistral.ai/) models.
+vector store, and [Google Gemini](https://ai.google.dev/) models.
 
 ---
 
@@ -30,7 +30,7 @@ User question ──► Embed ──► Retrieve relevant chunks ─┘
                     Build prompt (context + question)
                                    │
                                    ▼
-                         Mistral LLM ──► Answer
+                         Gemini LLM ──► Answer
 ```
 
 Step by step:
@@ -42,13 +42,13 @@ Step by step:
    (`chunk_size=1000`, `chunk_overlap=200`) with `RecursiveCharacterTextSplitter`,
    so context isn't lost at chunk boundaries.
 4. **Embed & Store** — Each chunk is converted to a vector using
-   `MistralAIEmbeddings` (`mistral-embed`) and stored in an **in-memory Chroma**
+   `GoogleGenerativeAIEmbeddings` (`gemini-embedding-001`) and stored in an **in-memory Chroma**
    vector store. This step is cached per file with `@st.cache_resource`.
 5. **Retrieve** — For every question, the retriever uses **MMR (Maximal Marginal
    Relevance)** to fetch the 4 most relevant *and* diverse chunks
    (`k=4`, `fetch_k=10`, `lambda_mult=0.5`).
 6. **Answer** — The retrieved chunks (context) and the question are inserted into
-   a prompt template and sent to `ChatMistralAI` (`mistral-medium-3-5`). The model
+   a prompt template and sent to `ChatGoogleGenerativeAI` (`gemini-2.5-flash-lite`). The model
    answers using only the provided context, or replies *"I could not find the
    answer in the document."* if the answer isn't there.
 7. **Chat history** — Messages are kept in `st.session_state` so the conversation
@@ -61,7 +61,7 @@ Step by step:
 ### 1. Prerequisites
 
 - Python 3.9+
-- A [Mistral AI API key](https://console.mistral.ai/)
+- A [Google AI API key](https://aistudio.google.com/apikey)
 
 ### 2. Install dependencies
 
@@ -74,7 +74,7 @@ pip install -r requirements.txt
 Create a `.env` file in the project root:
 
 ```env
-MISTRAL_API_KEY=your_mistral_api_key_here
+GOOGLE_API_KEY=your_google_api_key_here
 ```
 
 > When deploying to **Streamlit Cloud**, add the key under
@@ -113,8 +113,8 @@ You can tweak the behaviour by editing these values in `app.py`:
 | `chunk_overlap`      | `RecursiveCharacterTextSplitter`      | Overlap between chunks to preserve context.   |
 | `k` / `fetch_k`      | retriever `search_kwargs`             | Number of chunks retrieved / fetched.         |
 | `lambda_mult`        | retriever `search_kwargs`             | MMR relevance-vs-diversity trade-off (0–1).   |
-| `model_name`         | `ChatMistralAI`                       | The chat model used for answering.            |
-| `model`              | `MistralAIEmbeddings`                 | The embedding model.                          |
+| `model_name`         | `ChatGoogleGenerativeAI`             | The chat model used for answering.            |
+| `model`              | `GoogleGenerativeAIEmbeddings`       | The embedding model.                          |
 
 ---
 

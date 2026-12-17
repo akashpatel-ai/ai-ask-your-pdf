@@ -15,9 +15,6 @@ langchain-groq
 google-generativeai
 langchain-google-genai
 
-# Mistral
-langchain-mistralai
-
 # Environment Variables
 python-dotenv
 

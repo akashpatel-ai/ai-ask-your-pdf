@@ -7,7 +7,7 @@ How it works:
     1. The PDF is loaded and split into overlapping text chunks.
     2. Each chunk is embedded and stored in an in-memory Chroma vector store.
     3. For every question, the most relevant chunks are retrieved and passed as
-       context to a Mistral chat model, which answers using only that context.
+       context to a Gemini chat model, which answers using only that context.
 """
 
 # ---------------------------------------------------------------------------
@@ -25,7 +25,7 @@ load_dotenv()
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_community.vectorstores import Chroma
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_mistralai import ChatMistralAI, MistralAIEmbeddings
+from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
 from langchain_core.prompts import ChatPromptTemplate
 
 
@@ -46,7 +46,7 @@ st.set_page_config(
 # If a secrets.toml file exists, copy the keys into environment variables so
 # the LangChain clients below can pick them up automatically.
 try:
-    for key in ["OPENAI_API_KEY", "MISTRAL_API_KEY"]:
+    for key in ["OPENAI_API_KEY", "GOOGLE_API_KEY"]:
         if key in st.secrets:
             os.environ[key] = st.secrets[key]
 except Exception:
@@ -57,8 +57,8 @@ except Exception:
 # ---------------------------------------------------------------------------
 # Models
 # ---------------------------------------------------------------------------
-embedding_model = MistralAIEmbeddings(model="mistral-embed")   # turns text into vectors
-llm = ChatMistralAI(model_name="mistral-medium-3-5")           # answers the questions
+embedding_model = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")   # turns text into vectors
+llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash-lite")     # answers the questions
 
 
 # ---------------------------------------------------------------------------
